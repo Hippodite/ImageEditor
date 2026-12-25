@@ -16,6 +16,7 @@ jobs:
         uses: flet-dev/flet-build-action@v1
         with:
           target: apk
+          arch: arm64-v8a
           runner-python-version: "3.12"
 
       - name: Upload APK
