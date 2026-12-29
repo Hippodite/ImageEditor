@@ -32,7 +32,10 @@ class CreatePage:
     def __init__(self, ctx: AppCtx):
         self.ctx = ctx
         self.session = ctx.session
-        self.caps = ai.capabilities()
+        # 同 AI 页：能力检测（会导入 rembg/onnxruntime，打包后的 exe 首次要几十秒）推迟到
+        # 第一次点开本页时再做；电脑版先按可用显示"自动去背景"开关，安卓版直接不显示。
+        self.caps: dict = {}
+        self._caps_checked = False
 
         self.mode = "idphoto"
         self.spec = "1inch"
@@ -79,7 +82,7 @@ class CreatePage:
              self.cutout_switch],
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
         )
-        self.cutout_row.visible = bool(self.caps.get("cutout")) and not ctx.is_android
+        self.cutout_row.visible = not ctx.is_android
 
         self.id_panel = theme.panel(ft.Column(
             [
@@ -276,7 +279,16 @@ class CreatePage:
         except Exception:
             pass
 
+    def _ensure_caps(self) -> None:
+        if self._caps_checked:
+            return
+        self._caps_checked = True
+        self.caps = ai.capabilities() or {}
+        self.cutout_row.visible = bool(self.caps.get("cutout")) and not self.ctx.is_android
+        self._safe_update(self.cutout_row)
+
     def on_show(self) -> None:
+        self._ensure_caps()
         self.refresh()
 
     def on_resize(self) -> None:

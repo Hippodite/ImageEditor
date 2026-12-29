@@ -36,8 +36,12 @@ class AiPage:
     def __init__(self, ctx: AppCtx):
         self.ctx = ctx
         self.session = ctx.session
-        self.caps = ai.capabilities()
-        self.enabled = self.caps.get("cutout") or self.caps.get("erase")
+        # 能力检测要导入 rembg（连带 onnxruntime / numpy / scipy），在打包后的 exe 里首次
+        # 导入要十几秒；不能放在启动时——外壳会一次性建好所有页面。所以先按“可用”摆好界面，
+        # 等用户真正点开 AI 页（on_show）再做检测并切换成不支持时的说明。
+        self.caps: dict = {}
+        self.enabled = False
+        self._caps_checked = False
 
         self.source: Optional[Path] = None
         self.img_w = 0
@@ -99,7 +103,6 @@ class AiPage:
                 self.cutout_status,
             ],
             spacing=10, tight=True))
-        self.cutout_panel.visible = bool(self.caps.get("cutout"))
 
         # ---- 消除 ----
         self.sel_text = theme.body("还没有框选区域", size=13)
@@ -118,7 +121,6 @@ class AiPage:
                 self.erase_status,
             ],
             spacing=10, tight=True))
-        self.erase_panel.visible = bool(self.caps.get("erase"))
 
         self.control = ft.Column(
             [
@@ -133,9 +135,22 @@ class AiPage:
             expand=True,
         )
 
-        self.unsupported.visible = not self.enabled
+        self.unsupported.visible = False
         self.session.subscribe(self.refresh)
-        self.refresh()
+
+    def _ensure_caps(self) -> None:
+        """第一次点开这一页时才检测 AI 依赖是否齐全。"""
+        if self._caps_checked:
+            return
+        self._caps_checked = True
+        self.caps = ai.capabilities() or {}
+        self.enabled = bool(self.caps.get("cutout") or self.caps.get("erase"))
+        self.cutout_panel.visible = bool(self.caps.get("cutout"))
+        self.erase_panel.visible = bool(self.caps.get("erase"))
+        self.unsupported.visible = not self.enabled
+        self._safe_update(self.cutout_panel)
+        self._safe_update(self.erase_panel)
+        self._safe_update(self.unsupported)
 
     # ---------------------------------------------------------------- 数据刷新
     def refresh(self) -> None:
@@ -374,6 +389,7 @@ class AiPage:
             pass
 
     def on_show(self) -> None:
+        self._ensure_caps()
         self.refresh()
 
     def on_resize(self) -> None:
