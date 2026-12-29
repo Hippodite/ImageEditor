@@ -10,7 +10,8 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     env:
-      FLET_ANDROID_SIGNING_KEY_STORE: keys/release.jks
+      # 必须是绝对路径：flet 会原样写进 Gradle 配置，相对路径会被解析到 build/flutter/android/app/ 下而找不到文件
+      FLET_ANDROID_SIGNING_KEY_STORE: ${{ github.workspace }}/keys/release.jks
       FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       FLET_ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -35,7 +36,8 @@ jobs:
         uses: flet-dev/flet-build-action@v1
         with:
           target: apk
-          arch: arm64-v8a
+          # flet-build-action 没有 arch 输入项，架构要放进 extra-args（--arch arm64 = arm64-v8a）
+          extra-args: "--arch arm64"
           runner-python-version: "3.12"
           build-version: "2.1.0"
           build-number: ${{ github.run_number }}
