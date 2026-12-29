@@ -21,6 +21,9 @@ ai = [
 
 [tool.flet]
 org = "com.flet"
+# 安卓包名固定为 com.flet.photo_location（与 v1.0 / v2.0 相同）：
+# 不显式指定时 Flet 会用 org + product 生成 com.flet.imageeditor，手机上会被当成新应用、无法覆盖安装旧版
+bundle_id = "com.flet.photo_location"
 product = "ImageEditor"
 company = "ImageEditor"
 copyright = "ImageEditor"
