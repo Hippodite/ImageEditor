@@ -55,8 +55,9 @@ class FilePanel:
                 [
                     header,
                     self.folder_text,
-                    self.open_btn,
-                    self.add_btn,
+                    # 按钮必须放进 Row：直接放在 Column 里即使 expand=True 也会被纵向拉高
+                    ft.Row([self.open_btn], spacing=0),
+                    ft.Row([self.add_btn], spacing=0),
                     theme.hairline(),
                     self.rows_box,
                     self.count_text,
