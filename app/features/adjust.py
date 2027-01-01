@@ -1,4 +1,4 @@
-"""调色页：曝光/亮度/对比度/饱和度/色温/锐化 + 一键预设，松手即看效果，另存副本。"""
+"""调色页：光效 / 色彩 / 细节 共 15 项参数 + 一键预设，松手即看效果，另存副本。"""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ class AdjustFeature(Feature):
     id = "adjust"
     title = "调色"
     icon = ft.Icons.TUNE
-    hint = "曝光 / 对比 / 色温 / 锐化"
+    hint = "15 项调色 / 预设 / 颗粒暗角"
 
     def build(self, ctx: AppCtx) -> ft.Control:
         self.view = AdjustPage(ctx)
@@ -66,10 +66,10 @@ class AdjustPage:
             self.preset_chips[key] = chip
             preset_row.append(chip)
 
-        # ---- 滑块 ----
+        # ---- 滑块（按 光效 / 色彩 / 细节 分组，新参数加在 core/adjust.py 里会自动出现） ----
         self.sliders: dict[str, ft.Slider] = {}
         self.value_texts: dict[str, ft.Text] = {}
-        slider_rows = []
+        slider_rows: dict[str, ft.Row] = {}
         for key, name, low, high, divisions, fmt in adjust.SLIDERS:
             value = self.params[key]
             text = ft.Text(fmt.format(value), size=12.5, color=theme.INK,
@@ -82,13 +82,21 @@ class AdjustPage:
             )
             self.sliders[key] = slider
             self.value_texts[key] = text
-            slider_rows.append(ft.Row(
-                [ft.Container(width=44, content=theme.body(name, size=13)),
+            slider_rows[key] = ft.Row(
+                [ft.Container(width=66, content=theme.body(name, size=12.5)),
                  slider,
-                 ft.Container(width=48, alignment=ft.Alignment.CENTER_RIGHT, content=text)],
+                 ft.Container(width=46, alignment=ft.Alignment.CENTER_RIGHT, content=text)],
                 spacing=6,
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            ))
+            )
+
+        slider_panels = []
+        for _group_id, group_name, keys in adjust.GROUPS:
+            rows = [slider_rows[key] for key in keys if key in slider_rows]
+            if rows:
+                slider_panels.append(theme.panel(ft.Column(
+                    [theme.label(group_name), theme.hairline(), *rows],
+                    spacing=8, tight=True)))
 
         self.info_text = theme.body("—", size=13)
         self.reset_btn = theme.quiet_button("全部归零", icon=ft.Icons.RESTART_ALT,
@@ -101,9 +109,7 @@ class AdjustPage:
                 self.strip.control,
                 theme.panel(ft.Column([self.stage], spacing=0, tight=True), padding=10, spacing=0),
                 ft.Row(preset_row, spacing=8, run_spacing=8, wrap=True),
-                theme.panel(ft.Column(
-                    [theme.label("参数调节"), theme.hairline(), *slider_rows],
-                    spacing=8, tight=True)),
+                *slider_panels,
                 ft.Row([self.info_text, ft.Container(expand=True), self.reset_btn],
                        vertical_alignment=ft.CrossAxisAlignment.CENTER),
                 ft.Row([self.save_btn]),
