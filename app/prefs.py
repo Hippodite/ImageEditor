@@ -24,6 +24,7 @@ KEY_FIRST_RUN = PREFIX + "seen_intro"
 KEY_QUERY_SOURCE = PREFIX + "query_source"
 KEY_AMAP_KEY = PREFIX + "amap_key"
 KEY_CUSTOM_SOURCES = PREFIX + "custom_sources"
+KEY_LAST_FOLDER = PREFIX + "last_folder"
 
 
 class Prefs:
@@ -38,6 +39,7 @@ class Prefs:
         self.query_source: str = "osm"
         self.amap_key: str = ""
         self.custom_sources: list[dict] = []
+        self.last_folder: str = ""
 
     async def _get(self, key: str, default: Any = None) -> Any:
         try:
@@ -94,6 +96,10 @@ class Prefs:
         raw_sources = await self._get(KEY_CUSTOM_SOURCES, None)
         self.custom_sources = _parse_custom_sources(raw_sources)
 
+        last_folder = await self._get(KEY_LAST_FOLDER, "")
+        if isinstance(last_folder, str):
+            self.last_folder = last_folder
+
     async def set_rail(self, expanded: bool) -> None:
         self.rail_expanded = expanded
         await self._set(KEY_RAIL, expanded)
@@ -129,6 +135,10 @@ class Prefs:
     async def set_custom_sources(self, sources: list[dict]) -> None:
         self.custom_sources = [dict(item) for item in sources]
         await self._set(KEY_CUSTOM_SOURCES, json.dumps(self.custom_sources, ensure_ascii=False))
+
+    async def set_last_folder(self, folder: str) -> None:
+        self.last_folder = str(folder or "")
+        await self._set(KEY_LAST_FOLDER, self.last_folder)
 
 
 def _parse_custom_sources(raw: Any) -> list[dict]:

@@ -13,10 +13,13 @@ from typing import Optional
 import flet as ft
 
 from . import theme
+from .core.video import VIDEO_SUFFIXES
 from .prefs import Prefs
 from .session import Session
 
 RAIL_WIDTH = 64
+#: 桌面版左侧常驻文件面板宽度（手机版没有这块，改在原图片条里展开）
+FILE_PANEL_WIDTH = 208
 
 
 class AppCtx:
@@ -37,6 +40,11 @@ class AppCtx:
         return RAIL_WIDTH
 
     @property
+    def file_panel_docked(self) -> bool:
+        """桌面版：文件选择面板常驻窗口左侧；安卓版：在原图片条区域展开。"""
+        return not self.is_android
+
+    @property
     def content_width(self) -> int:
         """内容可用宽度。
 
@@ -50,7 +58,10 @@ class AppCtx:
             width = 0
         if width < 240:
             width = int(self.page.width or 420)
-        return max(240, width - self.rail_width - theme.PAD_PAGE * 2)
+        reserved = self.rail_width + theme.PAD_PAGE * 2
+        if self.file_panel_docked:
+            reserved += FILE_PANEL_WIDTH
+        return max(240, width - reserved)
 
     # ---------- 选图 ----------
     async def pick(self, multiple: bool = True) -> list[Path]:
@@ -69,6 +80,36 @@ class AppCtx:
             if path:
                 paths.append(Path(path))
         return paths
+
+    async def pick_video(self) -> Optional[Path]:
+        """选一个视频文件（电脑版视频页用）。"""
+        extensions = sorted(suffix.lstrip(".") for suffix in VIDEO_SUFFIXES)
+        try:
+            files = await self.picker.pick_files(
+                dialog_title="选择视频",
+                allow_multiple=False,
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=extensions,
+            )
+        except Exception as exc:
+            self.toast(f"选视频失败：{exc}", error=True)
+            return None
+        for item in files or []:
+            path = getattr(item, "path", None)
+            if path:
+                return Path(path)
+        return None
+
+    async def pick_folder(self) -> Optional[Path]:
+        """选一个文件夹（电脑版左侧常驻文件面板用）。"""
+        try:
+            folder = await self.picker.get_directory_path(dialog_title="选择图片文件夹")
+        except Exception as exc:
+            self.toast(f"选择文件夹失败：{exc}", error=True)
+            return None
+        if not folder:
+            return None
+        return Path(folder)
 
     # ---------- 提示 ----------
     def toast(self, message: str, error: bool = False) -> None:

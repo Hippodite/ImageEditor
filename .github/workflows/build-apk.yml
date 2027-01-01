@@ -39,7 +39,7 @@ jobs:
           # flet-build-action 没有 arch 输入项，架构要放进 extra-args（flet 接受 armeabi-v7a / arm64-v8a / x86_64，写 arm64 会报 Invalid Android architecture）
           extra-args: "--arch arm64-v8a"
           runner-python-version: "3.12"
-          build-version: "2.1.0"
+          build-version: "2.2.0"
           build-number: ${{ github.run_number }}
 
       - name: Verify APK signature

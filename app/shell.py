@@ -2,6 +2,7 @@
 
 目录只有图标（鼠标悬停有名字提示），长按可以拖动换顺序；
 左上角第一个按钮是深浅色切换，不占用任何文字位置。
+电脑版在图标栏右侧还有一块常驻文件面板（FilePanel），和页面并排显示不遮挡。
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import flet as ft
 from . import theme
 from .context import AppCtx
 from .features import Feature, resolve_order
+from .filepanel import FilePanel
 
 
 class Shell:
@@ -46,6 +48,9 @@ class Shell:
             content=self._build_rail(),
         )
 
+        # 电脑版：文件选择面板常驻在图标栏右侧、页面左侧，和页面并排显示不遮挡
+        self.file_panel = FilePanel(ctx) if ctx.file_panel_docked else None
+
         self.view_box = ft.Container(
             content=self.views[self.current_id],
             width=None,
@@ -78,8 +83,12 @@ class Shell:
 
         self.content = ft.Column([self.host, self.export_bar], spacing=0, expand=True)
 
+        columns: list[ft.Control] = [self.rail_holder]
+        if self.file_panel is not None:
+            columns.append(self.file_panel.control)
+        columns.append(self.content)
         self.control = ft.Row(
-            [self.rail_holder, self.content],
+            columns,
             spacing=0,
             expand=True,
             vertical_alignment=ft.CrossAxisAlignment.STRETCH,

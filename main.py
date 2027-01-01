@@ -12,7 +12,7 @@ from pathlib import Path
 import flet as ft
 
 from app import theme
-from app.context import AppCtx
+from app.context import FILE_PANEL_WIDTH, AppCtx
 from app.prefs import Prefs
 from app.session import Session
 from app.shell import Shell
@@ -21,13 +21,15 @@ APP_TITLE = "ImageEditor"
 
 
 def fit_desktop_window(page: ft.Page) -> None:
-    """桌面上把窗口开成手机比例，并且不超过屏幕可用高度。
+    """桌面上把窗口开成手机比例 + 左侧常驻文件面板，并且不超过屏幕可用高度。
 
+    手机版没有左侧文件面板（窄屏）；电脑版窗口宽度 = 原内容宽度 460 + 文件面板 208，
+    这样左侧常驻文件面板和原来的功能页面并排显示，互不遮挡。
     Windows 上 ``page.window.width`` 用的是逻辑像素，屏幕高瘦的小笔记本
     （物理 1024 高、200% 缩放）只有 500 多逻辑像素高，写死 900 会被裁掉，
     所以这里按系统 DPI 算一个能放下的尺寸。
     """
-    width, height = 460, 900
+    width, height = 460 + FILE_PANEL_WIDTH, 900
     if sys.platform == "win32":
         try:
             import ctypes
@@ -48,7 +50,7 @@ def fit_desktop_window(page: ft.Page) -> None:
     try:
         page.window.width = max(360, width)
         page.window.height = max(420, height)
-        page.window.min_width = 360
+        page.window.min_width = min(600, max(360, width))
         page.window.min_height = 420
     except Exception:
         pass

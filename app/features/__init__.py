@@ -14,6 +14,7 @@ from .create import CreateFeature
 from .crop import CropFeature
 from .date import DateFeature
 from .location import LocationFeature
+from .video import VideoFeature
 
 ALL_FEATURES: list[Feature] = [
     LocationFeature(),
@@ -23,6 +24,7 @@ ALL_FEATURES: list[Feature] = [
     ConvertFeature(),
     CreateFeature(),
     AiFeature(),
+    VideoFeature(),
 ]
 
 

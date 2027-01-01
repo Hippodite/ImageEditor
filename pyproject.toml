@@ -1,7 +1,7 @@
 [project]
 name = "imageeditor"
-version = "2.1.0"
-description = "ImageEditor —— 照片位置 / 裁剪 / 日期 / 调色 / 格式转换 / 图片创作 / AI 修图"
+version = "2.2.0"
+description = "ImageEditor —— 照片位置 / 裁剪 / 日期 / 调色 / 格式转换 / 图片创作 / AI 修图 / 视频工具箱"
 requires-python = ">=3.12"
 dependencies = [
     "flet>=1.2.0",
@@ -18,6 +18,12 @@ ai = [
     "opencv-python-headless>=4.10",
     "numpy>=1.26",
 ]
+# 电脑版额外依赖（视频去字幕 / 截帧 / GIF）：imageio-ffmpeg 自带 ffmpeg 可执行文件
+video = [
+    "opencv-python-headless>=4.10",
+    "numpy>=1.26",
+    "imageio-ffmpeg>=0.5",
+]
 
 [tool.flet]
 org = "com.flet"
@@ -27,5 +33,5 @@ bundle_id = "com.flet.photo_location"
 product = "ImageEditor"
 company = "ImageEditor"
 copyright = "ImageEditor"
-build_version = "2.1.0"
-build_number = 3
+build_version = "2.2.0"
+build_number = 4

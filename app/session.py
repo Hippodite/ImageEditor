@@ -67,6 +67,40 @@ class Session:
         self._info.clear()
         self.notify()
 
+    def add_files(self, paths: list[Path]) -> int:
+        """追加图片到当前列表（不丢已有文件），并选中第一张新加入的。返回新增张数。"""
+        added: list[Path] = []
+        for path in paths:
+            path = Path(path)
+            if path in self.files or path in added:
+                continue
+            if path.suffix.lower() not in IMAGE_SUFFIXES:
+                continue
+            added.append(path)
+        if not added:
+            return 0
+        first_new = len(self.files) + 0
+        self.files.extend(added)
+        self.index = first_new
+        self.notify()
+        return len(added)
+
+    def select_index(self, index: int) -> None:
+        """直接切到列表里第 index 张（左侧文件面板点哪张就切哪张）。"""
+        if not self.files:
+            return
+        index = max(0, min(int(index), len(self.files) - 1))
+        self.index = index
+        self.notify()
+
+    def clear(self) -> None:
+        if not self.files:
+            return
+        self.files = []
+        self.index = 0
+        self._info.clear()
+        self.notify()
+
     def remove(self, path: Path) -> None:
         if path in self.files:
             self.files.remove(path)
